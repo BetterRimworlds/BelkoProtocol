@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <DutyDef>
+    <defName>Belko_LiberatePrisoners</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <!-- Liberate or extract active Belko contract prisoners -->
+        <li Class="BetterRimworlds.BelkoProtocol.JobGiver_BelkoLiberatePrisoner" />
+
+        <!-- Engage nearby defenders -->
+        <li Class="JobGiver_AIFightEnemies">
+          <targetAcquireRadius>45</targetAcquireRadius>
+          <targetKeepRadius>55</targetKeepRadius>
+        </li>
+
+        <!-- Fallback: seek hostiles -->
+        <li Class="JobGiver_AIGotoNearestHostile" />
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+  <DutyDef>
+    <defName>Belko_CivilianExtractionEscort</defName>
+    <alwaysShowWeapon>true</alwaysShowWeapon>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="JobGiver_AIDefendSelf" />
+        <li Class="JobGiver_WanderNearDutyLocation">
+          <wanderRadius>6</wanderRadius>
+        </li>
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+
+</Defs>

@@ -8,7 +8,7 @@
 		<li>1.6</li>
 		<li>1.7</li>
 	</supportedVersions>
-	<description>A Better Rimworlds mod. Replace this description.</description>
+	<description>Belko Protocol introduces large-scale contractual prisoner incarceration quests. Allied frontier settlements — and the Empire when Royalty is enabled — may outsource the temporary incarceration of up to 50 prisoners to your colony in exchange for compensation. Works with Core RimWorld alone, with optional Royalty and Biotech integration.</description>
 	<modDependencies>
 		<li>
 			<packageId>brrainz.harmony</packageId>

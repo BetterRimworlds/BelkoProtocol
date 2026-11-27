@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <WorkGiverDef>
+    <defName>Belko_DeliverPrisonerToEscort</defName>
+    <label>transfer contract prisoners to extraction escort</label>
+    <giverClass>BetterRimworlds.BelkoProtocol.WorkGiver_BelkoDeliverPrisonerToEscort</giverClass>
+    <workType>Warden</workType>
+    <verb>transfer</verb>
+    <gerund>transferring</gerund>
+    <priorityInType>115</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+</Defs>

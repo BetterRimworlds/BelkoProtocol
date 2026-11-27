@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Settings -->
+  <Belko_Settings_DebugMode>Print debug messages</Belko_Settings_DebugMode>
+  <Belko_Settings_RaidHeader>Pirate Liberation Raid Probabilities (initial balancing weights)</Belko_Settings_RaidHeader>
+  <Belko_Settings_Raid0>0 raids probability (%)</Belko_Settings_Raid0>
+  <Belko_Settings_Raid1>1 raid probability (%)</Belko_Settings_Raid1>
+  <Belko_Settings_Raid2>2 raids probability (%)</Belko_Settings_Raid2>
+  <Belko_Settings_Raid3>3 raids probability (%)</Belko_Settings_Raid3>
+  <Belko_Settings_ResetDefaults>Reset defaults</Belko_Settings_ResetDefaults>
+
+  <!-- UI / Exclusivity / Prohibitions -->
+  <Belko_AlreadyActiveContract>You already have an active Belko penal colony contract. Only one contract may be active across your faction at a time.</Belko_AlreadyActiveContract>
+  <Belko_InteractionModeProhibited>Prohibited by active Belko incarceration contract.</Belko_InteractionModeProhibited>
+
+  <!-- Extraction Escort Gizmo -->
+  <Belko_Gizmo_TransferPrisonersLabel>Hand over prisoners</Belko_Gizmo_TransferPrisonersLabel>
+  <Belko_Gizmo_TransferPrisonersDesc>Immediately hand over all surviving contract prisoners in custody on this map to the extraction escort from {0}.</Belko_Gizmo_TransferPrisonersDesc>
+  <Belko_Message_PrisonerHandedOver>{0} has been transferred to the extraction escort.</Belko_Message_PrisonerHandedOver>
+  <Belko_Message_AllPrisonersHandedOver>All surviving contract prisoners have been handed over to the extraction escort from {0}.</Belko_Message_AllPrisonersHandedOver>
+</LanguageData>

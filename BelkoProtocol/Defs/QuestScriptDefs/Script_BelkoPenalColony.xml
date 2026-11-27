@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <QuestScriptDef>
+    <defName>Belko_PenalColony</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <isRootSpecial>true</isRootSpecial>
+    <rootMinPoints>0</rootMinPoints>
+    <expireDaysRange>6~10</expireDaysRange>
+    <canGiveRoyalFavor>true</canGiveRoyalFavor>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->[belkoQuestTitle]</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->[belkoQuestDescription]</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="BetterRimworlds.BelkoProtocol.QuestNode_Root_BelkoPenalColony" />
+  </QuestScriptDef>
+
+</Defs>
