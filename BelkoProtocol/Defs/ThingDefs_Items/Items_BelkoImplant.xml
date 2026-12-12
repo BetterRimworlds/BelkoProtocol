@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThingDef ParentName="BodyPartBionicBase">
+    <defName>BRW_BelkoImplant</defName>
+    <label>Belko implant</label>
+    <description>A miniature neurological confinement device developed for frontier correctional institutions. The implant allows incarcerated individuals to move freely within an authorized geographical area, eliminating the need for continuous physical confinement.\n\nUnauthorized departures trigger neurological incapacitation. Continued violations may activate the implant's terminal enforcement protocol.\n\nOriginally developed for large-scale penal colonies, the technology allows prisoners to participate in outdoor recreation and productive labor while remaining under effective confinement.</description>
+    <descriptionHyperlinks>
+      <RecipeDef>BRW_InstallBelkoImplant</RecipeDef>
+    </descriptionHyperlinks>
+    <techLevel>Spacer</techLevel>
+    <statBases>
+      <WorkToMake>6000</WorkToMake>
+      <MarketValue>480</MarketValue>
+      <Mass>0.2</Mass>
+    </statBases>
+    <costList>
+      <Plasteel>15</Plasteel>
+      <Gold>5</Gold>
+      <ComponentSpacer>1</ComponentSpacer>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <workSkill>Crafting</workSkill>
+      <unfinishedThingDef>UnfinishedHealthItemBionic</unfinishedThingDef>
+      <skillRequirements>
+        <Crafting>8</Crafting>
+      </skillRequirements>
+      <researchPrerequisite>BRW_BelkoProtocol</researchPrerequisite>
+      <recipeUsers>
+        <li>FabricationBench</li>
+      </recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+</Defs>

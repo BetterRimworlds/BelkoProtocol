@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <RecipeDef ParentName="SurgeryInstallImplantBase">
+    <defName>BRW_InstallBelkoImplant</defName>
+    <label>install Belko implant</label>
+    <description>Install a Belko neurological confinement implant into a prisoner's head, enabling technologically enforced geographical confinement.</description>
+    <descriptionHyperlinks>
+      <ThingDef>BRW_BelkoImplant</ThingDef>
+      <HediffDef>BRW_BelkoImplant</HediffDef>
+    </descriptionHyperlinks>
+    <workerClass>BetterRimworlds.BelkoProtocol.Recipe_InstallBelkoImplant</workerClass>
+    <jobString>Installing Belko implant.</jobString>
+    <researchPrerequisite>BRW_BelkoProtocol</researchPrerequisite>
+    <isViolation>false</isViolation>
+    <skillRequirements>
+      <Medicine>8</Medicine>
+    </skillRequirements>
+    <ingredients>
+      <li>
+        <filter>
+          <thingDefs>
+            <li>BRW_BelkoImplant</li>
+          </thingDefs>
+        </filter>
+        <count>1</count>
+      </li>
+    </ingredients>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>BRW_BelkoImplant</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+    <appliedOnFixedBodyParts>
+      <li>Head</li>
+    </appliedOnFixedBodyParts>
+    <addsHediff>BRW_BelkoImplant</addsHediff>
+  </RecipeDef>
+
+  <RecipeDef ParentName="SurgeryRemoveImplantBase">
+    <defName>BRW_RemoveBelkoImplant</defName>
+    <label>remove Belko implant</label>
+    <description>Surgically remove a Belko neurological confinement implant. Domestic implants are recovered as reusable items; unauthorized removal from contract prisoners violates the incarceration contract.</description>
+    <descriptionHyperlinks>
+      <ThingDef>BRW_BelkoImplant</ThingDef>
+      <HediffDef>BRW_BelkoImplant</HediffDef>
+    </descriptionHyperlinks>
+    <workerClass>BetterRimworlds.BelkoProtocol.Recipe_RemoveBelkoImplant</workerClass>
+    <jobString>Removing Belko implant.</jobString>
+    <isViolation>false</isViolation>
+    <skillRequirements>
+      <Medicine>8</Medicine>
+    </skillRequirements>
+    <removesHediff>BRW_BelkoImplant</removesHediff>
+  </RecipeDef>
+
+</Defs>
