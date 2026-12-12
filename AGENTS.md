@@ -35,6 +35,14 @@ Assemblies are compiled into `/rimworld/1.6/Mods/<identity>/<version>/Assemblies
 then `build.sh` copies that whole mod folder to the other targeted RimWorld installs. XML and
 textures live unversioned under the inner pack folder in git (shared across versions).
 
+## Before handing off
+
+After making any repository changes, always run `./build.sh` from the mod repo
+root before replying. This builds and syncs the updated mod into the local
+RimWorld installs so the maintainer doesn't have to deploy it manually. A
+standalone `dotnet build` is not a substitute. Report whether the script
+succeeded or what blocked it.
+
 ## C# conventions
 
 - Namespace: `BetterRimworlds.BelkoProtocol`
