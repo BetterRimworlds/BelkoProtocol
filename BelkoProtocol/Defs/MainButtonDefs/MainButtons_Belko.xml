@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <MainButtonDef>
+    <defName>BRW_BelkoPrisoners</defName>
+    <label>Belko</label>
+    <description>Manage Belko-implanted prisoners, their Prisoner Area, labor permissions, and work schedule.</description>
+    <tabWindowClass>BetterRimworlds.BelkoProtocol.MainTabWindow_BelkoPrisoners</tabWindowClass>
+    <order>95</order>
+    <minimized>false</minimized>
+  </MainButtonDef>
+
+</Defs>

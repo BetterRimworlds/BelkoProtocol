@@ -18,4 +18,36 @@
   <Belko_Gizmo_TransferPrisonersDesc>Immediately hand over all surviving contract prisoners in custody on this map to the extraction escort from {0}.</Belko_Gizmo_TransferPrisonersDesc>
   <Belko_Message_PrisonerHandedOver>{0} has been transferred to the extraction escort.</Belko_Message_PrisonerHandedOver>
   <Belko_Message_AllPrisonersHandedOver>All surviving contract prisoners have been handed over to the extraction escort from {0}.</Belko_Message_AllPrisonersHandedOver>
+
+  <!-- Phase II Settings -->
+  <Belko_Settings_Phase2Header>Belko Implant &amp; Confinement Settings</Belko_Settings_Phase2Header>
+  <Belko_Settings_OutdoorMood>Outdoor freedom mood bonus</Belko_Settings_OutdoorMood>
+  <Belko_Settings_GraceSeconds>First-stage violation grace period (seconds)</Belko_Settings_GraceSeconds>
+  <Belko_Settings_TerminalTolerance>Terminal boundary tolerance (cells)</Belko_Settings_TerminalTolerance>
+  <Belko_Settings_ManualIncapHours>Temporary manual incapacitation (hours)</Belko_Settings_ManualIncapHours>
+  <Belko_Settings_LaborEnabled>Enable prisoner labor for implanted prisoners</Belko_Settings_LaborEnabled>
+  <Belko_Settings_PollutionLaborEnabled>Enable pollution cleanup labor</Belko_Settings_PollutionLaborEnabled>
+  <Belko_Settings_TerminalEnabled>Enable terminal enforcement protocol</Belko_Settings_TerminalEnabled>
+
+  <!-- Phase II Implant & Boundary -->
+  <Belko_PrisonerAreaLabel>Prisoner Area</Belko_PrisonerAreaLabel>
+  <Belko_Alert_BoundaryViolationLabel>Belko boundary violation</Belko_Alert_BoundaryViolationLabel>
+  <Belko_Alert_BoundaryViolationLabelPlural>Belko boundary violations ({0})</Belko_Alert_BoundaryViolationLabelPlural>
+  <Belko_Warning_AreaShrunkOnPrisoner>Warning: Shrinking the Prisoner Area has placed {0} outside their authorized boundary.</Belko_Warning_AreaShrunkOnPrisoner>
+  <Belko_Warning_BoundaryViolation>{0} has left the authorized Prisoner Area! Neurological incapacitation will engage if they do not return.</Belko_Warning_BoundaryViolation>
+  <Belko_Letter_TerminalEnforcementLabel>Belko terminal enforcement</Belko_Letter_TerminalEnforcementLabel>
+  <Belko_Letter_TerminalEnforcementText>{0} exceeded the authorized Belko Prisoner Area boundary tolerance and triggered the implant's terminal enforcement protocol.</Belko_Letter_TerminalEnforcementText>
+  <Belko_Message_MapEdgeCatatonicShutdown>{0}'s Belko implant triggered an emergency catatonic breakdown near the map edge to prevent escape.</Belko_Message_MapEdgeCatatonicShutdown>
+
+  <!-- Phase II Gizmos -->
+  <Belko_Gizmo_ViewAreaLabel>Prisoner Area</Belko_Gizmo_ViewAreaLabel>
+  <Belko_Gizmo_ViewAreaDesc>Expand or modify the map's Belko Prisoner Area.</Belko_Gizmo_ViewAreaDesc>
+  <Belko_Gizmo_TempIncapLabel>Temporarily incapacitate</Belko_Gizmo_TempIncapLabel>
+  <Belko_Gizmo_TempIncapDesc>Safely induce temporary neurological incapacitation ({0} hour(s)) for controlled prisoner transportation without triggering a boundary violation.</Belko_Gizmo_TempIncapDesc>
+  <Belko_Gizmo_CancelIncapLabel>End incapacitation</Belko_Gizmo_CancelIncapLabel>
+  <Belko_Gizmo_CancelIncapDesc>Terminate temporary manual neurological incapacitation early.</Belko_Gizmo_CancelIncapDesc>
+  <Belko_Gizmo_LaborLabel>Configure labor</Belko_Gizmo_LaborLabel>
+  <Belko_Gizmo_LaborDesc>Configure authorized labor permissions and priorities for this implanted prisoner.</Belko_Gizmo_LaborDesc>
+  <Belko_Gizmo_AdminLabel>Belko admin</Belko_Gizmo_AdminLabel>
+  <Belko_Gizmo_AdminDesc>Open the map-wide Belko Protocol prisoner administration panel.</Belko_Gizmo_AdminDesc>
 </LanguageData>
