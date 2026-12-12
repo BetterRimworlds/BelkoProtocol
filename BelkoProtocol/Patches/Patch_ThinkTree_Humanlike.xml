@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Inject Belko-implanted prisoner behavior nodes inside ThinkNode_ConditionalPrisoner
+    immediately before the ThinkNode_Tagger wrapping JobGiver_WanderCurrentRoom.
+    Vanilla prison breaks, medical rest, getting dressed, eating, resting, hemogen,
+    and recreation all run BEFORE these nodes and remain completely intact.
+    Non-implanted prisoners return null from these JobGivers and fall straight through
+    to JobGiver_WanderCurrentRoom unchanged.
+
+    Prepend inserts the listed siblings in reverse. At runtime, try labor before
+    returning to the prison cell, even during a work slot with no job available.
+  -->
+  <Operation Class="PatchOperationInsert">
+    <xpath>Defs/ThinkTreeDef[defName="Humanlike"]/thinkRoot//li[@Class="ThinkNode_ConditionalPrisoner"]/subNodes/li[@Class="ThinkNode_Tagger" and subNodes/li[@Class="JobGiver_WanderCurrentRoom"]]</xpath>
+    <order>Prepend</order>
+    <value>
+      <li Class="BetterRimworlds.BelkoProtocol.JobGiver_BelkoPrisonerReturnToCell" />
+      <li Class="BetterRimworlds.BelkoProtocol.JobGiver_BelkoPrisonerLabor" />
+      <li Class="BetterRimworlds.BelkoProtocol.JobGiver_BelkoPrisonerScheduleRest" />
+      <li Class="BetterRimworlds.BelkoProtocol.JobGiver_BelkoSeekAuthorizedArea" />
+    </value>
+  </Operation>
+</Patch>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThoughtDef>
+    <defName>BRW_BelkoOutdoorFreedom</defName>
+    <thoughtClass>BetterRimworlds.BelkoProtocol.Thought_BelkoOutdoorFreedom</thoughtClass>
+    <workerClass>BetterRimworlds.BelkoProtocol.ThoughtWorker_BelkoOutdoorFreedom</workerClass>
+    <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>allowed outside the prison</label>
+        <description>At least I am not confined to a prison cell all day. I can walk outside and enjoy some measure of freedom.</description>
+        <baseMoodEffect>15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

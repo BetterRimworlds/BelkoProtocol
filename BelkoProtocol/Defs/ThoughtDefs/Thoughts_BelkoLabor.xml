@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ThoughtDef>
+    <defName>BRW_BelkoReducedSentenceHardLabor</defName>
+    <thoughtClass>Thought_Memory</thoughtClass>
+    <durationDays>0.16666667</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>Reduced Sentence Hard Labor</label>
+        <description>Doing useful work for the colony makes my sentence feel a little shorter.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>BRW_BelkoCleanedPollution</defName>
+    <thoughtClass>Thought_Memory</thoughtClass>
+    <durationDays>0.33333334</durationDays>
+    <stackLimit>4</stackLimit>
+    <stackedEffectMultiplier>1</stackedEffectMultiplier>
+    <nullifyingTraits>
+      <li>Psychopath</li>
+    </nullifyingTraits>
+    <stages>
+      <li>
+        <label>Cleaned Up Pollution</label>
+        <description>I helped make this planet a little cleaner.</description>
+        <baseMoodEffect>5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>
