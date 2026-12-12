@@ -147,8 +147,9 @@ public static class CivilianExtraction
         {
             Lord lord = lords[i];
             if (lord?.LordJob is LordJob_BelkoCivilianExtraction &&
+                lord.CurLordToil is not LordToil_ExitMap &&
                 lord.ownedPawns != null &&
-                lord.ownedPawns.Any(p => p != null && p.Spawned && !p.Dead))
+                lord.ownedPawns.Any(p => p != null && p.Spawned && !p.Dead && !p.Downed))
             {
                 return true;
             }

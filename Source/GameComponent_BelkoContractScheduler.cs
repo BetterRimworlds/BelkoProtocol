@@ -42,6 +42,47 @@ public class GameComponent_BelkoContractScheduler : GameComponent
     {
         base.LoadedGame();
         EnsureInitialSchedule();
+        MigratePhase1ContractPrisonersToPhase2();
+    }
+
+    /// Safe one-time migration for existing Phase I saves: installs sponsor-supplied
+    /// Belko implants (in transport-safe state) on any active contract prisoners that
+    /// predate Phase II, and ensures their map has a valid Prisoner Area before arming.
+    /// Never regenerates pawns, duplicates implants, or alters contract parameters.
+    private static void MigratePhase1ContractPrisonersToPhase2()
+    {
+        QuestPart_BelkoPrisonerContract active = ContractUtility.GetActiveContract();
+        if (active == null || !active.IsActiveContractState || active.prisoners == null)
+        {
+            return;
+        }
+
+        int migrated = 0;
+        for (int i = 0; i < active.prisoners.Count; i++)
+        {
+            Pawn p = active.prisoners[i];
+            if (p == null || p.Dead || p.Destroyed || active.IsPrisonerReturned(p))
+            {
+                continue;
+            }
+
+            if (!BelkoImplantUtility.HasImplant(p))
+            {
+                BelkoImplantUtility.EnsureContractImplant(p, startSuspended: true);
+                migrated++;
+            }
+
+            if (p.Spawned && p.Map != null && p.Map.IsPlayerHome)
+            {
+                BelkoBoundaryUtility.GetOrCreatePrisonerArea(p.Map);
+            }
+        }
+
+        if (migrated > 0)
+        {
+            ContractUtility.DebugLog(
+                $"Migrated {migrated} existing Phase I contract prisoner(s) to Phase II Belko implants.");
+        }
     }
 
     private void EnsureInitialSchedule()

@@ -29,6 +29,9 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
     private const int CivilianDeliveryBatchSize = 12;
     private const int DeliveryBatchDelayTicks = 180;
     private const int ContractFailureGoodwillPenalty = -15;
+    private const int CivilianEscortRespawnDelayTicks = 6 * GenDate.TicksPerHour;
+    private const int MaxCivilianEscortReplacements = 3;
+    private const int MinReplacementRetrievalWindowTicks = GenDate.TicksPerDay;
 
     public BelkoContractPhase phase = BelkoContractPhase.PendingAcceptance;
 
@@ -75,11 +78,14 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
     public string retrievalShuttleTag;
     public string rewardSignal;
 
-    // Delivery batching state
+    // Delivery & retrieval transport state
     private int nextDeliveryIndex;
     private int nextDeliveryBatchTick = -1;
     private List<TransportShip> deliveryShuttles = new List<TransportShip>();
     private List<TransportShip> retrievalShuttles = new List<TransportShip>();
+    private int lastCivilianEscortDispatchTick = -1;
+    private int nextCivilianEscortRetryTick = -1;
+    private int civilianEscortReplacementCount;
 
     // One-time reward guard
     public bool rewardGranted;
@@ -220,7 +226,6 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
             if (p != null &&
                 !p.Dead &&
                 !p.Destroyed &&
-                !deadPrisoners.Contains(p) &&
                 !returnedPrisoners.Contains(p))
             {
                 result.Add(p);
@@ -379,6 +384,9 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
             {
                 QuestUtility.AddQuestTag(p, prisonerQuestTag);
             }
+
+            // Guarantee sponsor-supplied Belko implant in transport-safe state prior to delivery.
+            BelkoImplantUtility.EnsureContractImplant(p, startSuspended: true);
         }
     }
 
@@ -579,6 +587,13 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
         expirationTick = arrivalTick + durationDays * GenDate.TicksPerDay;
         actualPrisonerCount = deliveredPrisoners.Count;
         permittedDeaths = ContractUtility.CalculatePermittedDeaths(actualPrisonerCount);
+
+        // Phase II: Ensure the receiving map has a valid Prisoner Area before implants arm.
+        Map map = ReceivingMap;
+        if (map != null && map.IsPlayerHome)
+        {
+            BelkoBoundaryUtility.GetOrCreatePrisonerArea(map);
+        }
 
         // Convert persisted relative raid offsets into absolute ticks within the sentence window.
         scheduledRaidTicks.Clear();
@@ -798,6 +813,9 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
         retrievalStartTick = Find.TickManager.TicksGame;
         retrievalDeadlineTick = retrievalStartTick + RetrievalWaitDays * GenDate.TicksPerDay;
 
+        // Phase II: Suspend geographical enforcement automatically for authorized retrieval.
+        TransportUtility.SuspendForContractRetrieval(this);
+
         List<Pawn> surviving = GetSurvivingUnreturnedPrisoners();
         if (surviving.Count == 0)
         {
@@ -866,13 +884,17 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
         string text =
             $"The {durationDays}-day Imperial incarceration contract has concluded.\n\n" +
             $"{shuttleCount} Imperial transport {(shuttleCount == 1 ? "shuttle has" : "shuttles have")} been dispatched to retrieve all {surviving.Count} surviving prisoners.\n\n" +
-            $"Load all required prisoners (including any injured or unconscious inmates) aboard the shuttles within {RetrievalWaitDays} days to complete the contract and receive your compensation.";
+            $"Colonists assigned to hauling will automatically carry the required prisoners aboard, including injured or unconscious inmates. All surviving prisoners must be loaded within {RetrievalWaitDays} days to complete the contract and receive your compensation.";
 
         Thing lookTarget = retrievalShuttles[0]?.shipThing;
         Find.LetterStack.ReceiveLetter(label, text, LetterDefOf.PositiveEvent, lookTarget, sponsorFaction);
     }
 
-    private void DispatchCivilianRetrievalEscort(Map map, List<Pawn> surviving, int waitTicks)
+    private bool DispatchCivilianRetrievalEscort(
+        Map map,
+        List<Pawn> surviving,
+        int waitTicks,
+        bool isReplacement = false)
     {
         if (!CivilianExtraction.TrySpawnExtractionEscort(
                 map,
@@ -882,19 +904,29 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
                 out _,
                 out List<Pawn> escortPawns))
         {
-            // If map edge spawning is somehow impossible, allow immediate completion fallback
-            // only if prisoners are actually in custody on the map.
             ContractUtility.DebugLog("Could not spawn civilian extraction escort at map edge.");
-            return;
+            return false;
         }
 
-        string label = $"Extraction escort from {sponsorDisplayName} arrived";
-        string text =
-            $"The {durationDays}-day incarceration contract with {sponsorDisplayName} has concluded.\n\n" +
-            $"An allied correctional escort has arrived to collect all {surviving.Count} surviving prisoners. " +
-            $"Your wardens will automatically transfer prisoners — including injured or unconscious inmates — to the escort, " +
-            $"or you may select an escort guard and click \"Hand over prisoners\" to transfer all inmates in custody.\n\n" +
-            $"The escort will wait for {RetrievalWaitDays} days before departing.";
+        lastCivilianEscortDispatchTick = Find.TickManager.TicksGame;
+        nextCivilianEscortRetryTick = -1;
+
+        string waitPeriod = waitTicks.ToStringTicksToPeriod();
+        string label = isReplacement
+            ? $"Replacement extraction escort from {sponsorDisplayName} arrived"
+            : $"Extraction escort from {sponsorDisplayName} arrived";
+
+        string text = isReplacement
+            ? $"The previous extraction escort from {sponsorDisplayName} was unable to complete prisoner retrieval.\n\n" +
+              $"A replacement correctional escort has arrived to collect all {surviving.Count} remaining surviving prisoners. " +
+              $"Your wardens will automatically transfer prisoners — including injured or unconscious inmates — to the escort, " +
+              $"or you may select an escort guard and click \"Hand over prisoners\" to transfer all inmates in custody.\n\n" +
+              $"The escort will wait for {waitPeriod} before departing."
+            : $"The {durationDays}-day incarceration contract with {sponsorDisplayName} has concluded.\n\n" +
+              $"An allied correctional escort has arrived to collect all {surviving.Count} surviving prisoners. " +
+              $"Your wardens will automatically transfer prisoners — including injured or unconscious inmates — to the escort, " +
+              $"or you may select an escort guard and click \"Hand over prisoners\" to transfer all inmates in custody.\n\n" +
+              $"The escort will wait for {RetrievalWaitDays} days before departing.";
 
         Find.LetterStack.ReceiveLetter(
             label,
@@ -902,14 +934,23 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
             LetterDefOf.PositiveEvent,
             escortPawns.FirstOrDefault(),
             sponsorFaction);
+
+        return true;
     }
 
     private void HandleRetrievalShuttleSignal(Signal signal)
     {
+        if (phase != BelkoContractPhase.Retrieving)
+        {
+            return;
+        }
+
         string suffix = signal.tag.Substring(retrievalShuttleTag.Length + 1);
         if (suffix == "SentSatisfied" || suffix == "SentUnsatisfied")
         {
-            // Collect all surviving prisoners carried in the departed shuttle(s).
+            // The vanilla launch signal supplies the actual passengers before
+            // the ship transfers them to its departing skyfaller. Complete on
+            // the next quest tick, outside that launch/signal processing.
             if (signal.args.TryGetArg("SENT", out List<Thing> sentThings) && sentThings != null)
             {
                 for (int i = 0; i < sentThings.Count; i++)
@@ -920,59 +961,67 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
                     }
                 }
             }
-
-            // Also check any shuttle whose required pawns are now despawned/loaded.
-            ReconcileShuttleReturnedPrisoners();
-
-            if (AllSurvivingPrisonersReturned())
-            {
-                CompleteContract();
-            }
         }
-        else if (suffix == "Destroyed")
+        else if (suffix == "Destroyed" && !AllSurvivingPrisonersReturned())
         {
-            if (phase == BelkoContractPhase.Retrieving && !AllSurvivingPrisonersReturned())
-            {
-                FailContract("An Imperial prisoner retrieval shuttle was destroyed before completing extraction.", null);
-            }
+            FailContract("An Imperial prisoner retrieval shuttle was destroyed before completing extraction.", null);
         }
     }
 
-    private void ReconcileShuttleReturnedPrisoners()
+    private void UpgradePrisonerQuestTag()
     {
-        if (retrievalShuttles == null)
+        if (quest == null || prisonerQuestTag.NullOrEmpty())
         {
             return;
         }
 
-        for (int i = 0; i < retrievalShuttles.Count; i++)
+        string scopedTag = $"Quest{quest.id}.BelkoPrisoner";
+        if (prisonerQuestTag == scopedTag)
         {
-            TransportShip ship = retrievalShuttles[i];
-            if (ship == null)
+            return;
+        }
+
+        foreach (Pawn p in prisoners)
+        {
+            if (p == null)
             {
                 continue;
             }
 
-            if (ship.Disposed)
+            p.questTags?.Remove(prisonerQuestTag);
+            QuestUtility.AddQuestTag(p, scopedTag);
+        }
+
+        prisonerQuestTag = scopedTag;
+    }
+
+    private void UpgradeRetrievalShuttleTag()
+    {
+        if (quest == null || retrievalShuttleTag.NullOrEmpty())
+        {
+            return;
+        }
+
+        string scopedTag = $"Quest{quest.id}.BelkoRetrievalShuttle";
+        if (retrievalShuttleTag == scopedTag)
+        {
+            return;
+        }
+
+        // Non-global RimWorld signals only reach a quest if they start with
+        // its Quest{id}. prefix. Retag already-landed shuttles before ticking.
+        foreach (TransportShip ship in retrievalShuttles)
+        {
+            ship.questTags?.Remove(retrievalShuttleTag);
+            QuestUtility.AddQuestTag(ship, scopedTag);
+            if (ship.shipThing != null)
             {
-                CompShuttle comp = ship.ShuttleComp;
-                if (comp?.requiredPawns != null)
-                {
-                    for (int j = 0; j < comp.requiredPawns.Count; j++)
-                    {
-                        Pawn p = comp.requiredPawns[j];
-                        if (p != null &&
-                            !p.Dead &&
-                            !p.Spawned &&
-                            prisoners.Contains(p) &&
-                            !returnedPrisoners.Contains(p))
-                        {
-                            returnedPrisoners.Add(p);
-                        }
-                    }
-                }
+                ship.shipThing.questTags?.Remove(retrievalShuttleTag);
+                QuestUtility.AddQuestTag(ship.shipThing, scopedTag);
             }
         }
+
+        retrievalShuttleTag = scopedTag;
     }
 
     /// Hands over a single surviving prisoner to the allied civilian extraction escort.
@@ -988,6 +1037,7 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
         }
 
         // Mark returned BEFORE despawning so LeftMap signal does not treat handover as an escape!
+        deadPrisoners.Remove(prisoner);
         returnedPrisoners.Add(prisoner);
 
         if (prisoner.Spawned)
@@ -1043,7 +1093,12 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
     {
         if (isImperial)
         {
-            ReconcileShuttleReturnedPrisoners();
+            // Check landed shuttles here so ongoing contracts from older saves
+            // get autoload too, even if the shuttle is already waiting.
+            foreach (TransportShip ship in retrievalShuttles)
+            {
+                RoyaltyIntegration.EnsureRetrievalAutoload(ship);
+            }
         }
 
         if (AllSurvivingPrisonersReturned())
@@ -1070,6 +1125,85 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
             FailContract(
                 $"The retrieval shuttles departed without {missing} surviving contract {(missing == 1 ? "prisoner" : "prisoners")}.",
                 null);
+            return;
+        }
+
+        // For civilian retrieval (or Imperial fallback when no shuttles were dispatched),
+        // dispatch a replacement escort if the previous escort was killed, routed, or failed to spawn.
+        if (!isImperial || retrievalShuttles.Count == 0)
+        {
+            EnsureCivilianRetrievalEscort(now);
+        }
+    }
+
+    private void EnsureCivilianRetrievalEscort(int now)
+    {
+        Map map = ReceivingMap;
+        if (map == null || sponsorFaction == null || sponsorFaction.defeated || sponsorFaction.HostileTo(Faction.OfPlayer))
+        {
+            return;
+        }
+
+        if (CivilianExtraction.IsEscortWaitingOrArriving(map))
+        {
+            nextCivilianEscortRetryTick = -1;
+            return;
+        }
+
+        if (civilianEscortReplacementCount >= MaxCivilianEscortReplacements)
+        {
+            return;
+        }
+
+        // For saves loaded after an escort was already lost (before retry tracking existed),
+        // dispatch immediately once enough time has passed since retrieval began.
+        if (nextCivilianEscortRetryTick < 0)
+        {
+            if (lastCivilianEscortDispatchTick < 0 &&
+                retrievalStartTick > 0 &&
+                now - retrievalStartTick >= CivilianEscortRespawnDelayTicks)
+            {
+                nextCivilianEscortRetryTick = now;
+            }
+            else
+            {
+                nextCivilianEscortRetryTick = now + CivilianEscortRespawnDelayTicks;
+                Messages.Message(
+                    $"The extraction escort from {sponsorDisplayName} was lost. A replacement escort will arrive in several hours.",
+                    MessageTypeDefOf.CautionInput);
+                return;
+            }
+        }
+
+        if (now < nextCivilianEscortRetryTick)
+        {
+            return;
+        }
+
+        List<Pawn> surviving = GetSurvivingUnreturnedPrisoners();
+        if (surviving.Count == 0)
+        {
+            return;
+        }
+
+        // Guarantee at least 1 day for the replacement escort to arrive and collect prisoners.
+        int remainingTicks = retrievalDeadlineTick > 0
+            ? retrievalDeadlineTick - now
+            : RetrievalWaitDays * GenDate.TicksPerDay;
+        if (remainingTicks < MinReplacementRetrievalWindowTicks)
+        {
+            retrievalDeadlineTick = now + MinReplacementRetrievalWindowTicks;
+            remainingTicks = MinReplacementRetrievalWindowTicks;
+        }
+
+        if (DispatchCivilianRetrievalEscort(map, surviving, remainingTicks, isReplacement: true))
+        {
+            civilianEscortReplacementCount++;
+        }
+        else
+        {
+            // Map edge was temporarily blocked; retry after the cooldown.
+            nextCivilianEscortRetryTick = now + CivilianEscortRespawnDelayTicks;
         }
     }
 
@@ -1214,6 +1348,9 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
         Scribe_Values.Look(ref nextDeliveryBatchTick, "nextDeliveryBatchTick", -1);
         Scribe_Collections.Look(ref deliveryShuttles, "deliveryShuttles", LookMode.Reference);
         Scribe_Collections.Look(ref retrievalShuttles, "retrievalShuttles", LookMode.Reference);
+        Scribe_Values.Look(ref lastCivilianEscortDispatchTick, "lastCivilianEscortDispatchTick", -1);
+        Scribe_Values.Look(ref nextCivilianEscortRetryTick, "nextCivilianEscortRetryTick", -1);
+        Scribe_Values.Look(ref civilianEscortReplacementCount, "civilianEscortReplacementCount", 0);
 
         Scribe_Values.Look(ref rewardGranted, "rewardGranted", false);
 
@@ -1236,6 +1373,9 @@ public class QuestPart_BelkoPrisonerContract : QuestPartActivable
             returnedPrisoners.RemoveAll(p => p == null);
             deliveryShuttles.RemoveAll(s => s == null);
             retrievalShuttles.RemoveAll(s => s == null);
+
+            UpgradePrisonerQuestTag();
+            UpgradeRetrievalShuttleTag();
         }
     }
 }

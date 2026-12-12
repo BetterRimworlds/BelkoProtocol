@@ -125,6 +125,10 @@ public static class PrisonerGenerator
             // Ensure prisoners do not arrive armed.
             pawn.equipment?.DestroyAllEquipment();
 
+            // Phase II: Every contract prisoner arrives with a sponsor-supplied Belko implant
+            // initialized in a transport-safe state (no cost to receiving colony).
+            BelkoImplantUtility.EnsureContractImplant(pawn, startSuspended: true);
+
             result.Add(pawn);
         }
 

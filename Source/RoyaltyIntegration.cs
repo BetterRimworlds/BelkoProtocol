@@ -11,6 +11,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 using RimWorld;
 using Verse;
 
@@ -20,6 +22,8 @@ namespace BetterRimworlds.BelkoProtocol;
 public static class RoyaltyIntegration
 {
     public const int MaxPrisonersPerShuttle = 15;
+
+    private static readonly FieldInfo ShuttleAutoloadField = AccessTools.Field(typeof(CompShuttle), "autoload");
 
     public static bool IsRoyaltyActive => ModsConfig.RoyaltyActive;
 
@@ -201,5 +205,39 @@ public static class RoyaltyIntegration
 
         ship.Start();
         return ship;
+    }
+
+    internal static void EnsureRetrievalAutoload(TransportShip ship)
+    {
+        if (ship == null || !ship.ShipExistsAndIsSpawned || !(ship.curJob is ShipJob_WaitTime))
+        {
+            return;
+        }
+
+        CompShuttle shuttle = ship.ShuttleComp;
+        CompTransporter transporter = ship.TransporterComp;
+        if (shuttle == null || transporter == null)
+        {
+            return;
+        }
+
+        // Imperial-owned shuttles hide the vanilla autoload toggle. Start the
+        // transporter group and enable the same flag that the toggle uses, so
+        // RimWorld queues hauling for eligible prisoners on the manifest.
+        if (!shuttle.Autoload)
+        {
+            if (ShuttleAutoloadField == null)
+            {
+                Log.ErrorOnce("[Belko Protocol] Could not enable retrieval shuttle autoload.", 541325);
+                return;
+            }
+
+            ShuttleAutoloadField.SetValue(shuttle, true);
+        }
+
+        if (!transporter.LoadingInProgressOrReadyToLaunch)
+        {
+            TransporterUtility.InitiateLoading(Gen.YieldSingle(transporter));
+        }
     }
 }

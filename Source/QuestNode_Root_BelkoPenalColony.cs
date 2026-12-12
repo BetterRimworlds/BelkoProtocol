@@ -101,9 +101,9 @@ public class QuestNode_Root_BelkoPenalColony : QuestNode
             ? sponsorSettlement.Name
             : (sponsorFaction?.Name ?? "an allied settlement");
 
-        string prisonerTag = $"BelkoContract_{quest.id}_Prisoner";
+        string prisonerTag = $"Quest{quest.id}.BelkoPrisoner";
         string deliveryShuttleTag = $"BelkoContract_{quest.id}_DeliveryShuttle";
-        string retrievalShuttleTag = $"BelkoContract_{quest.id}_RetrievalShuttle";
+        string retrievalShuttleTag = $"Quest{quest.id}.BelkoRetrievalShuttle";
         string rewardSignal = $"Quest{quest.id}.BelkoContractReward";
 
         // Attach persisted reward choices calculated strictly from advertisedMax & durationDays.
